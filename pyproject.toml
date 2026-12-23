@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "avf-doctor"
+version = "0.1.0"
+description = "Zero-dependency Android 16 Linux Terminal (AVF) & 16 KiB ARM64 ELF/APK Hardening Auditor"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Nicholas Michael Kloster" },
+]
+keywords = [
+    "android",
+    "android-16",
+    "avf",
+    "arm64",
+    "elf",
+    "apk",
+    "16kb-page-size",
+    "virtio",
+    "security-audit",
+    "sarif",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.scripts]
+avf-doctor = "avf_doctor.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Nicholas-Michael-Kloster/avf-doctor"
+Repository = "https://github.com/Nicholas-Michael-Kloster/avf-doctor"
+Issues = "https://github.com/Nicholas-Michael-Kloster/avf-doctor/issues"
+
+[tool.setuptools.packages.find]
+include = ["avf_doctor*"]

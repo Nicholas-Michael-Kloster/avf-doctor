@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Verify zero third-party runtime dependencies
+        run: |
+          python3 -c '
+          import re
+          text = open("pyproject.toml", encoding="utf-8").read()
+          assert re.search(r"(?m)^dependencies\s*=\s*\[\s*\]$", text), "Expected dependencies = [] in pyproject.toml"
+          print("Zero runtime dependencies verified.")
+          '
+
+      - name: Run unittest suite
+        run: python3 -m unittest discover -s tests -v
+
+      - name: CLI smoke test (JSON + SARIF + Markdown)
+        run: |
+          python3 -m avf_doctor scan --json --sarif /tmp/avf-doctor.sarif --md /tmp/avf-doctor.md > /tmp/avf-doctor.json
+          python3 -c '
+          import json
+          r = json.load(open("/tmp/avf-doctor.json"))
+          assert r["merkle_receipt"]["algorithm"] == "SHA-384"
+          s = json.load(open("/tmp/avf-doctor.sarif"))
+          assert s["version"] == "2.1.0"
+          print("CLI smoke test passed:", r["merkle_receipt"]["merkle_root_sha384"][:16])
+          '
